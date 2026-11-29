@@ -80,7 +80,7 @@ typedef struct hccap_s hccap_t;
 #define	HCCAP_SIZE (sizeof(hccap_t))
 /*===========================================================================*/
 /* global var */
-static const char *usedoui;
+static const char *usedoui = NULL;
 static int ouicount;
 static int ouilistcount;
 static ouilist_t *ouilist;
@@ -2620,28 +2620,40 @@ return ret;
 static void readoui(void)
 {
 static int len;
-static uid_t uid;
-static struct passwd *pwd;
-static struct stat statinfo;
+static struct passwd *pwp;
+static char *home = NULL;
 static ouilist_t *zeiger, *ouilistnew;
 static FILE *fh_oui;
 static char *vendorptr;
-static const char *ouinameuser = "/.hcxtools/oui.txt";
-static const char *ouinamesystemwide = "/usr/share/ieee-data/oui.txt";
 static const char *ouina = "N/A";
-static char ouinameuserpath[PATH_MAX +1];
+static char ouipath[PATH_MAX +1] = { 0 };
 static char linein[OUI_LINE_LEN +1];
 
-usedoui = ouina;
-uid = getuid();
-pwd = getpwuid(uid);
-if(pwd == NULL) return;
-strncpy(ouinameuserpath, pwd->pw_dir, PATH_MAX -1);
-strncat(ouinameuserpath, ouinameuser, PATH_MAX -1);
-if(stat(ouinameuserpath, &statinfo) == 0) usedoui = ouinameuserpath;
-else if(stat(ouinameuser, &statinfo) == 0) usedoui = ouinamesystemwide;
-else return;
-if((fh_oui = fopen(usedoui, "r")) == NULL) return;
+pwp = getpwuid(getuid());
+if(pwp != NULL) home = pwp->pw_dir;
+if((home == NULL) || (home[0] == 0)) home = getenv ("HOME");
+if(home == NULL) return;
+if(home[0] == 0) return;
+
+snprintf(ouipath, PATH_MAX, "%s/.local/share/hcxtools/oui.txt", home);
+if((fh_oui = fopen(ouipath, "r")) != NULL) usedoui = strdup(ouipath);
+
+if(fh_oui == 0)
+	{
+	snprintf(ouipath, PATH_MAX, "%s/.hcxtools/oui.txt", home);
+	if((fh_oui = fopen(ouipath, "r")) != NULL) usedoui = strdup(ouipath);
+	}
+
+if(fh_oui == 0)
+	{
+	snprintf(ouipath, PATH_MAX, "/usr/share/ieee-data/oui.txt");
+	if((fh_oui = fopen(ouipath, "r")) != NULL) usedoui = strdup(ouipath);
+	}
+if(fh_oui == 0)
+	{
+	usedoui = strdup(ouina);
+	return;
+	}
 zeiger = ouilist;
 while(1)
 	{
@@ -2681,34 +2693,34 @@ return;
 /*===========================================================================*/
 static void downloadoui(void)
 {
-static uid_t uid;
 static size_t bread;
-static struct passwd *pwd;
+static struct passwd *pwp = NULL;
+static char *home = NULL;
 static CURLcode ret;
 static CURL *hnd;
 static FILE *fhoui;
 static FILE *fhouitmp;
 static struct stat statinfo;
-static const char *ouipath = "/.hcxtools";
-static const char *ouiname = "/oui.txt";
-static char ouinameuserpath[PATH_MAX];
-static char ouibuff[OUIBUFFER_MAX];
+static char ouipath[PATH_MAX +1] = { 0 };
+static char ouibuff[OUIBUFFER_MAX] = { 0 };
 
-uid = getuid();
-pwd = getpwuid(uid);
-if(pwd == NULL) return;
-strncpy(ouinameuserpath, pwd->pw_dir, PATH_MAX -1);
-strncat(ouinameuserpath, ouipath, PATH_MAX -1);
-if(stat(ouinameuserpath, &statinfo) == -1)
+pwp = getpwuid(getuid());
+if(pwp != NULL) home = pwp->pw_dir;
+if((home == NULL) || (home[0] == 0)) home = getenv ("HOME");
+if(home == NULL) return;
+if(home[0] == 0) return;
+snprintf(ouipath, PATH_MAX, "%s/.local/share/hcxtools", home);
+if(stat(ouipath, &statinfo) == -1)
 	{
-	if(mkdir(ouinameuserpath, 0755) == -1)
+	if(mkdir(ouipath, 0700) == -1)
 		{
 		fprintf(stderr, "failed to create conf dir\n");
 		return;
 		}
 	}
-strncat(ouinameuserpath, ouiname, PATH_MAX -1);
-fprintf(stdout, "start downloading oui from https://standards-oui.ieee.org to: %s\n", ouinameuserpath);
+
+strncat(ouipath, "/oui.txt", PATH_MAX -1);
+fprintf(stdout, "start downloading oui from https://standards-oui.ieee.org to: %s\n", ouipath);
 if((fhouitmp = tmpfile()) == NULL)
 	{
 	fprintf(stderr, "\nfailed to create temporary download file\n");
@@ -2727,9 +2739,9 @@ if(ret != 0)
 	return;
 	}
 rewind(fhouitmp);
-if((fhoui = fopen(ouinameuserpath, "w")) == NULL)
+if((fhoui = fopen(ouipath, "w")) == NULL)
 	{
-	fprintf(stderr, "\nfailed to create %s\n", ouiname);
+	fprintf(stderr, "\nfailed to create %s\n", ouipath);
 	return;
 	}
 while (!feof(fhouitmp))
@@ -2764,7 +2776,7 @@ fprintf(stdout, "%s %s (C) %s ZeroBeat\n"
 	"-L <file>   : output ESSID list (unfiltered and unsorted)\n"
 	"              useful in combination with hashcat -a9 option\n"
 	"-d          : download https://standards-oui.ieee.org/oui.txt\n"
-	"              and save to ~/.hcxtools/oui.txt\n"
+	"              and save to ~/.local/share/hcxtools/oui.txt\n"
 	"              internet connection required\n"
 //	"-p          : input PBKDF2 file (hashcat potfile 22000 format)\n"
 	"-h          : show this help\n"
