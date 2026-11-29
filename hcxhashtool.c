@@ -166,6 +166,7 @@ static u8 pmk[32];
 /*===========================================================================*/
 static void closelists(void)
 {
+if(usedoui != NULL) free(usedoui);
 if(hashlist != NULL) free(hashlist);
 if(ouilist != NULL) free(ouilist);
 if(filteressidregexptr != NULL) regfree(&essidregex);
@@ -3391,7 +3392,6 @@ while((auswahl = getopt_long (argc, argv, short_options, long_options, &index)) 
 		hccapinname = optarg;
 		break;
 
-
 		case HCX_HCCAPX_OUT:
 		hccapxoutname = optarg;
 		break;
@@ -3421,19 +3421,16 @@ while((auswahl = getopt_long (argc, argv, short_options, long_options, &index)) 
 		break;
 		}
 	}
-
 if(essidlenmin > essidlenmax)
 	{
 	fprintf(stderr, "minimum ESSID length is > maximum ESSID length\n");
 	exit(EXIT_FAILURE);
 	}
-
 if(argc < 2)
 	{
 	fprintf(stderr, "no option selected\n");
 	return EXIT_SUCCESS;
 	}
-
 if(initlists() == false) exit(EXIT_FAILURE);
 if(pbkdf2inname != NULL) readbpkdf2file(pbkdf2inname);
 if((infooutname != NULL) || (infovendoroutname != NULL) || (infovendorapoutname != NULL) || (infovendorclientoutname != NULL))
@@ -3482,7 +3479,6 @@ if(hccapxinname != NULL)
 		}
 	readhccapxfile(fd_hccapxin, statinfo.st_size / HCCAPX_SIZE);
 	}
-
 if(hccapinname != NULL)
 	{
 	if(stat(hccapinname, &statinfo) != 0)
@@ -3505,7 +3501,6 @@ if(hccapinname != NULL)
 		}
 	readhccapfile(fd_hccapin, statinfo.st_size / HCCAP_SIZE);
 	}
-
 if(pmkideapolcount == 0)
 	{
 	fprintf(stdout, "no hashes loaded\n");
@@ -3513,9 +3508,7 @@ if(pmkideapolcount == 0)
 	closelists();
 	return EXIT_SUCCESS;
 	}
-
 if(essidrawoutname != 0) processessidraw(essidrawoutname);
-
 if(infooutname != NULL)
 	{
 	writeinfofile(infooutname);
@@ -3523,7 +3516,6 @@ if(infooutname != NULL)
 	closelists();
 	return EXIT_SUCCESS;
 	}
-
 if(infovendoroutname != NULL)
 	{
 	writevendorapinfofile(infovendoroutname);
@@ -3546,11 +3538,8 @@ else if(infovendorclientoutname != NULL)
 	closelists();
 	return EXIT_SUCCESS;
 	}
-
 if(macskipname != NULL) removepmkideapol(macskipname);
-
 if(hashtypein > 0) hashtype = hashtypein;
-
 if(essidoutname != NULL) processessid(essidoutname);
 if((pmkideapoloutname != NULL) && (essidinname == NULL))
 	{
@@ -3572,7 +3561,6 @@ if(macinname != NULL) processmacfile(macinname, pmkideapoloutname);
 if(statusflag == true) printstatus();
 if(fh_pmkideapol != NULL) fclose(fh_pmkideapol);
 if(fd_hccapxin != 0) close(fd_hccapxin);
-if(usedoui != NULL) free(usedoui);
 closelists();
 return EXIT_SUCCESS;
 }
