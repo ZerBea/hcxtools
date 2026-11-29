@@ -1112,9 +1112,7 @@ else if(zeiger->type == HCX_TYPE_PMKID_FTPSK)
 		zeiger->ap[0], zeiger->ap[1], zeiger->ap[2], zeiger->ap[3], zeiger->ap[4], zeiger->ap[5],
 		zeiger->client[0], zeiger->client[1], zeiger->client[2], zeiger->client[3], zeiger->client[4], zeiger->client[5]);
 	for(p = 0; p < zeiger->essidlen; p++) fprintf(fh_pmkideapol, "%02x", zeiger->essid[p]);
-	if(zeiger->mp != 0) fprintf(fh_pmkideapol, "***%02x*", zeiger->mp);
-	else fprintf(fh_pmkideapol, "***");
-	fprintf(fh_pmkideapol, "%02x%02x*", zeiger->mdid[0], zeiger->mdid[1]);
+	fprintf(fh_pmkideapol, "***%02x*%02x%02x*", zeiger->mp, zeiger->mdid[0], zeiger->mdid[1]);
 	for(i = 0; i < zeiger->r0khidlen; i ++) fprintf(fh_pmkideapol, "%02x",  zeiger->r0khid[i]);
 	fprintf(fh_pmkideapol, "*");
 	for(i = 0; i < zeiger->r1khidlen; i ++) fprintf(fh_pmkideapol, "%02x",  zeiger->r1khid[i]);
