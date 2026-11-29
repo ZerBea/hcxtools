@@ -80,7 +80,7 @@ typedef struct hccap_s hccap_t;
 #define	HCCAP_SIZE (sizeof(hccap_t))
 /*===========================================================================*/
 /* global var */
-static const char *usedoui = NULL;
+static char *usedoui = NULL;
 static int ouicount;
 static int ouilistcount;
 static ouilist_t *ouilist;
@@ -3572,6 +3572,7 @@ if(macinname != NULL) processmacfile(macinname, pmkideapoloutname);
 if(statusflag == true) printstatus();
 if(fh_pmkideapol != NULL) fclose(fh_pmkideapol);
 if(fd_hccapxin != 0) close(fd_hccapxin);
+if(usedoui != NULL) free(usedoui);
 closelists();
 return EXIT_SUCCESS;
 }
