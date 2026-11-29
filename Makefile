@@ -57,9 +57,6 @@ TOOLS+=hcxhash2cap
 TOOLS+=wlancap2wpasec
 wlancap2wpasec_libs=$(OPENSSL_LIBS) $(CURL_LIBS)
 wlancap2wpasec_cflags=$(OPENSSL_CFLAGS) $(CURL_CFLAGS)
-TOOLS+=whoismac
-whoismac_libs=$(OPENSSL_LIBS) $(CURL_LIBS)
-whoismac_cflags=$(OPENSSL_CFLAGS) $(CURL_CFLAGS)
 
 .PHONY: all build install clean uninstall
 
