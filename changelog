@@ -1,3 +1,10 @@
+29.11.2026
+==========
+hcxtools: moved profile directory
+          from ~/.hcxtools
+          to   ~.local/share/hcxtools
+
+
 18.11.2026
 ==========
 hcxhashtool: fixed PMKID FT-PSK support (WPA*03 / WPA*04)
