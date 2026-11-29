@@ -7301,7 +7301,6 @@ if(logoutname != NULL)
 		exit(EXIT_FAILURE);
 		}
 	}
-
 if(pmkideapoljtroutnamedeprecated != NULL)
 	{
 	if((fh_pmkideapoljtrdeprecated = fopen(pmkideapoljtroutnamedeprecated, "a")) == NULL)
@@ -7310,7 +7309,6 @@ if(pmkideapoljtroutnamedeprecated != NULL)
 		exit(EXIT_FAILURE);
 		}
 	}
-
 if(pmkidoutnamedeprecated != NULL)
 	{
 	if((fh_pmkiddeprecated = fopen(pmkidoutnamedeprecated, "a")) == NULL)
@@ -7335,7 +7333,6 @@ if(hccapoutnamedeprecated != NULL)
 		exit(EXIT_FAILURE);
 		}
 	}
-
 if(nmeainname != NULL)
 	{
 	if(processnmeainfile(argv[0], nmeainname) == false) exitcode = EXIT_FAILURE;
@@ -7345,9 +7342,7 @@ for(index = optind; index < argc; index++)
 	{
 	if(processcapfile(argv[0], argv[index]) == false) exitcode = EXIT_FAILURE;
 	}
-
 if(rawinname != NULL) processrawfile(rawinname);
-
 if(fh_pmkideapol != NULL) fclose(fh_pmkideapol);
 if(fh_eapmd5 != NULL) fclose(fh_eapmd5);
 if(fh_eapmd5john != NULL) fclose(fh_eapmd5john);
@@ -7367,7 +7362,6 @@ if(fh_pmkideapoljtrdeprecated != NULL) fclose(fh_pmkideapoljtrdeprecated);
 if(fh_pmkiddeprecated != NULL) fclose(fh_pmkiddeprecated);
 if(fh_hccapxdeprecated != NULL) fclose(fh_hccapxdeprecated);
 if(fh_hccapdeprecated != NULL) fclose(fh_hccapdeprecated);
-
 if(pmkideapoloutname != NULL)
 	{
 	if(stat(pmkideapoloutname, &statinfo) == 0)
