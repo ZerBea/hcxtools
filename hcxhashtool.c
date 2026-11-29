@@ -2634,16 +2634,13 @@ if(pwp != NULL) home = pwp->pw_dir;
 if((home == NULL) || (home[0] == 0)) home = getenv ("HOME");
 if(home == NULL) return;
 if(home[0] == 0) return;
-
 snprintf(ouipath, PATH_MAX, "%s/.local/share/hcxtools/oui.txt", home);
 if((fh_oui = fopen(ouipath, "r")) != NULL) usedoui = strdup(ouipath);
-
 if(fh_oui == 0)
 	{
 	snprintf(ouipath, PATH_MAX, "%s/.hcxtools/oui.txt", home);
 	if((fh_oui = fopen(ouipath, "r")) != NULL) usedoui = strdup(ouipath);
 	}
-
 if(fh_oui == 0)
 	{
 	snprintf(ouipath, PATH_MAX, "/usr/share/ieee-data/oui.txt");
