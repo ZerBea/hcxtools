@@ -51,7 +51,6 @@ Detailed Description
 | hcxwltool      | Tool to calculate candidates for Hashcat and JtR based on mixed wordlists.                                             |
 | hcxhash2cap    | Tool to convert hash files (PMKID&EAPOL, PMKID, EAPOL-hccapx, EAPOL-hccap, WPAPSK-john) to cap.                        |
 | wlancap2wpasec | Tool to upload multiple (gzip compressed) pcapng, pcap and cap files to https://wpa-sec.stanev.org                     |
-| whoismac       | Tool to show vendor information and/or download oui reference list.                                                    |
 
 Workflow
 ---------
@@ -109,7 +108,7 @@ However, if you have that knowledge this tools can do magic.
 * libopenssl (>= 3.0) and openssl-dev installed
 * librt and librt-dev installed. (Should be installed by default.)
 * zlib and zlib-dev installed. (For gzip compressed cap/pcap/pcapng files.)
-* libcurl (>= 7.56) and curl-dev installed. (Used by whoismac and wlancap2wpasec.)
+* libcurl (>= 7.56) and curl-dev installed. (Used by hcxhashtool and wlancap2wpasec.)
 * pkg-config installed.
 * Make sure that the version of hcxpcapngtool always fits to the version of hcxdumptool 
 

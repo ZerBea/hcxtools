@@ -4,6 +4,8 @@ hcxtools: moved profile directory
           from ~/.hcxtools
           to   ~.local/share/hcxtools
 
+whoismac: removed (use hcxhastool to get information about AB and CLIENT)
+
 
 18.11.2026
 ==========
