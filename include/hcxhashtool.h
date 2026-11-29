@@ -63,6 +63,7 @@
 #define HCX_HCCAP_OUT			40
 #define HCX_HCCAP_SINGLE_OUT		41
 #define HCX_JOHN_OUT			42
+#define HCX_SHOW_VENDOR			43
 #define HCX_PMKIDEAPOL_IN		'i'
 #define HCX_PMKIDEAPOL_OUT		'o'
 #define HCX_ESSID_OUT			'E'

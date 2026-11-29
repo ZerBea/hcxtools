@@ -7,7 +7,10 @@ hcxtools: moved profile directory
 whoismac: removed (use hcxhastool to get information about AB and CLIENT)
 
 hcxhashtool: fixed PMKID FT-PSK support (WPA*03)
-
+             added new option: show-vendor
+--show-vendor=<MAC>          : show vendor of the MAC
+                               format: 001122, 00:11:22, 00-11-22 (hex)
+            
 
 18.11.2026
 ==========

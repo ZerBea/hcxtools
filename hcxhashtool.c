@@ -144,7 +144,6 @@ static bool statusflag;
 
 static bool flagfiltermacap;
 static u8 filtermacap[6];
-
 static bool flagfiltermacclient;
 static u8 filtermacclient[6];
 
@@ -251,7 +250,7 @@ return true;
 /*===========================================================================*/
 static char *getvendor(u8 *mac)
 {
-static ouilist_t * zeiger;
+static ouilist_t *zeiger;
 static char unknown[] = "Unknown";
 
 for(zeiger = ouilist; zeiger < ouilist +ouicount; zeiger++)
@@ -2846,6 +2845,8 @@ fprintf(stdout, "--authorized                 : filter EAPOL pairs by status aut
 	"                               no filter options available\n"
 	"--info-vendor-client=stdout  : stdout output detailed information about CLIENT VENDORs\n"
 	"                               no filter options available\n"
+	"--show-vendor=<MAC>          : show vendor of the MAC\n"
+	"                               format: 001122, 00:11:22, 00-11-22 (hex)\n"
 	"--psk=<PSK>                  : pre-shared key to test\n"
 	"                               due to PBKDF2 calculation this is a very slow process\n"
 	"                               no nonce error corrections\n"
@@ -2911,8 +2912,11 @@ static char *infovendorapoutname;
 static char *infovendorclientoutname;
 static char *ouiinstring;
 static char *macinstring;
+static char *macaddrstring;
+static char *macvendorname;
 static char *pmkinstring;
 static struct stat statinfo;
+static u8 infomac[6];
 
 static const char *short_options = "i:o:E:L:dp:hv";
 static const struct option long_options[] =
@@ -2959,6 +2963,7 @@ static const struct option long_options[] =
 	{"hccap-out",			required_argument,	NULL,	HCX_HCCAP_OUT},
 	{"hccap-single",		no_argument,		NULL,	HCX_HCCAP_SINGLE_OUT},
 	{"john",			required_argument,	NULL,	HCX_JOHN_OUT},
+	{"show-vendor",			required_argument,	NULL,	HCX_SHOW_VENDOR},
 	{"vendorlist",			no_argument,		NULL,	HCX_VENDOR_OUT},
 	{"version",			no_argument,		NULL,	HCX_VERSION},
 	{"help",			no_argument,		NULL,	HCX_HELP},
@@ -2989,6 +2994,8 @@ hccapoutname = NULL;
 johnoutname = NULL;
 ouiinstring = NULL;
 macinstring = NULL;
+macaddrstring = NULL;
+macvendorname = NULL;
 pmkinstring = NULL;
 filteressidptr = NULL;
 filteressidpartptr = NULL;
@@ -3408,6 +3415,15 @@ while((auswahl = getopt_long (argc, argv, short_options, long_options, &index)) 
 		johnoutname = optarg;
 		break;
 
+		case HCX_SHOW_VENDOR:
+		macaddrstring = optarg;
+		if(getfield(macaddrstring, 6, infomac) != 6)
+			{
+			fprintf(stderr, "wrong MAC format $\n");
+			exit(EXIT_FAILURE);
+			}
+		break;
+
 		case HCX_HELP:
 		usage(basename(argv[0]));
 		break;
@@ -3500,6 +3516,14 @@ if(hccapinname != NULL)
 		exit(EXIT_FAILURE);
 		}
 	readhccapfile(fd_hccapin, statinfo.st_size / HCCAP_SIZE);
+	}
+
+if(macaddrstring != NULL)
+	{
+	macvendorname = getvendor(infomac);
+	fprintf(stdout, "\n"
+			"MAC.....: %s\n"
+			"VENDOR..: %s\n\n", macaddrstring, macvendorname);
 	}
 if(pmkideapolcount == 0)
 	{
