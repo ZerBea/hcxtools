@@ -47,6 +47,7 @@ Detailed Description
 | hcxpmktool     | Tool to calculate and verify a PSK and/or a PMK.                                                                       |
 | hcxpottool     | Tool to to handle ASCII format and several UTF formats of hashcat's pot file.                                          |
 | hcxpsktool     | Tool to get weak PSK candidates from hash files or user input.                                                         |
+| hcxpottool     | Tool to calculate/verify hashcat pot files and hashcat out files                                                       |
 | hcxeiutool     | Tool to prepare -E -I -U output of hcxpcapngtool for use by Hashcat + rule or JtR + rule.                              |
 | hcxwltool      | Tool to calculate candidates for Hashcat and JtR based on mixed wordlists.                                             |
 | hcxhash2cap    | Tool to convert hash files (PMKID&EAPOL, PMKID, EAPOL-hccapx, EAPOL-hccap, WPAPSK-john) to cap.                        |
@@ -141,7 +142,7 @@ Notice
 Bitmask Message Pair Field (hcxpcapngtool)
 -------------------------------------------
 
-Each EAPOL hash in the `WPA*02*` hash line is built from two handshake
+Each EAPOL hash in the `WPA*02* & WPA*04` hash line is built from two handshake
 messages. One message provides the EAPOL frame (which contains the MIC
 to verify against and one nonce already embedded at byte offset 17). The
 other message provides the second nonce that is not present in the frame.
