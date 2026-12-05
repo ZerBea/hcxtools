@@ -57,13 +57,6 @@ static const u8 hashmap2[] =
 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, // 01234567
 0x38, 0x39, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66  // 89abcdef 
 };
-static const u8 zeromap32[] =
-{
-0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-};
 static char linein[INPUTLINEMAX];
 static char lineout[OUTPUTLINEMAX];
 /*===========================================================================*/
@@ -294,7 +287,7 @@ memcpy(lineout, jtrpbkdf2fmt, 23);
 for(c = 0; c < pmkcount; c++)
 	{
 	if((pmklist + c)->essidlen == 0) continue;
-	if(memcmp(zeromap32, (pmklist + c)->pmk, PMKLEN) == 0) continue;
+	if(memcmp(zeroedpmk, (pmklist + c)->pmk, PMKLEN) == 0) continue;
 	lopos = 23;
 	lopos += writehex((pmklist + c)->essidlen, (pmklist + c)->essid, &lineout[lopos]);
 	lineout[lopos++] = '.';
@@ -324,7 +317,7 @@ memcpy(lineout, hcpbkdf2fmt, 10);
 for(c = 0; c < pmkcount; c++)
 	{
 	if((pmklist + c)->essidlen == 0) continue;
-	if(memcmp(zeromap32, (pmklist + c)->pmk, PMKLEN) == 0) continue;
+	if(memcmp(zeroedpmk, (pmklist + c)->pmk, PMKLEN) == 0) continue;
 	i = 0;
 	lopos = 10;
 	while(i < (pmklist + c)->essidlen)
@@ -519,7 +512,7 @@ for(c = 0; c < pmkcount; c++)
 		lineout[lopos++] = ']';
 		lineout[lopos++] = '\t';
 		}
-	if(needemuhexify((pmklist + c)->psklen, (pmklist + c)->psk) == false)
+	if(needdelimhexify((pmklist + c)->psklen, (pmklist + c)->psk) == false)
 		{
 		written = writechar((pmklist + c)->psklen, (pmklist + c)->psk, &lineout[lopos]);
 		lopos += written;
@@ -618,6 +611,7 @@ if((fh_potfile = fopen(potoutname, "a")) == NULL)
 	}
 for(c = 0; c < pmkcount; c++)
 	{
+	if(memcmp(zeroedpmk, (pmklist + c)->pmk, PMKLEN) == 0) continue;
 	if(((pmklist + c)->status & DOUBLEESSIDPSK) == DOUBLEESSIDPSK) continue;
 	lopos = 0;
 	written = writehex(PMKLEN, (pmklist + c)->pmk, &lineout[lopos]);
