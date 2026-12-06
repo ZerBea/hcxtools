@@ -39,9 +39,6 @@ tools = {
 
 if curl_dep.found()
   tools += {'wlancap2wpasec': curl_dep}
-  if host_machine.system() != 'windows'
-    tools += {'whoismac': curl_dep}
-  endif
 endif
 
 if openssl_dep.found()
