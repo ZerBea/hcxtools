@@ -4843,7 +4843,6 @@ static tags_t tags;
 static bool naf;
 
 beaconcount++;
-if(beaconlen < CAPABILITIESAP_SIZE) return;
 if(memcmp(&mac_broadcast, macbc, 6) != 0)
 	{
 	broadcastmacerrorcount++;
@@ -5020,19 +5019,17 @@ static mpdu_t *mpdu;
 
 ieee80211flag = true;
 
-if(packetlen < (int)MAC_SIZE_NORM) return;
+if(packetlen < MAC_SIZE_NORM) return;
 macfrx = (mac_t*)packetptr;
-
 if((macfrx->from_ds == 1) && (macfrx->to_ds == 1))
 	{
-	if(payloadlen < MAC_SIZE_LONG) return;
+	if(packetlen < MAC_SIZE_LONG) return;
 	payloadptr = packetptr +MAC_SIZE_LONG;
 	payloadlen = packetlen -MAC_SIZE_LONG;
 	wdscount++;
 	}
 else
 	{
-	if(payloadlen < MAC_SIZE_NORM) return;
 	payloadptr = packetptr +MAC_SIZE_NORM;
 	payloadlen = packetlen -MAC_SIZE_NORM;
 	}
