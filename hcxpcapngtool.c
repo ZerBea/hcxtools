@@ -4425,6 +4425,7 @@ static maclist_t *aplistnew;
 static tags_t tags;
 
 reassociationrequestcount++;
+if(reassociationrequestlen < CAPABILITIESREQSTA_SIZE) return;
 clientinfoptr = reassociationrequestptr +CAPABILITIESREQSTA_SIZE;
 clientinfolen = reassociationrequestlen -CAPABILITIESREQSTA_SIZE;
 if(clientinfolen < (int)IETAG_SIZE) return;
@@ -4518,6 +4519,7 @@ static maclist_t *aplistnew;
 static tags_t tags;
 
 associationrequestcount++;
+if(associationrequestlen < CAPABILITIESSTA_SIZE) return;
 clientinfoptr = associationrequestptr +CAPABILITIESSTA_SIZE;
 clientinfolen = associationrequestlen -CAPABILITIESSTA_SIZE;
 if(clientinfolen < (int)IETAG_SIZE) return;
@@ -4724,6 +4726,7 @@ static tags_t tags;
 static bool naf;
 
 proberesponsecount++;
+if(proberesponselen < CAPABILITIESAP_SIZE) return;
 apinfoptr = proberesponseptr +CAPABILITIESAP_SIZE;
 apinfolen = proberesponselen -CAPABILITIESAP_SIZE;
 if(proberesponselen < (int)IETAG_SIZE) return;
@@ -4840,6 +4843,7 @@ static tags_t tags;
 static bool naf;
 
 beaconcount++;
+if(beaconlen < CAPABILITIESAP_SIZE) return;
 if(memcmp(&mac_broadcast, macbc, 6) != 0)
 	{
 	broadcastmacerrorcount++;
@@ -5021,12 +5025,14 @@ macfrx = (mac_t*)packetptr;
 
 if((macfrx->from_ds == 1) && (macfrx->to_ds == 1))
 	{
+	if(payloadlen < MAC_SIZE_LONG) return;
 	payloadptr = packetptr +MAC_SIZE_LONG;
 	payloadlen = packetlen -MAC_SIZE_LONG;
 	wdscount++;
 	}
 else
 	{
+	if(payloadlen < MAC_SIZE_NORM) return;
 	payloadptr = packetptr +MAC_SIZE_NORM;
 	payloadlen = packetlen -MAC_SIZE_NORM;
 	}
@@ -5057,6 +5063,7 @@ else if(macfrx->type == IEEE80211_FTYPE_DATA)
 	{
 	if((macfrx->subtype &IEEE80211_STYPE_QOS_DATA) == IEEE80211_STYPE_QOS_DATA)
 		{
+		if(payloadlen < QOS_SIZE) return;
 		payloadptr += QOS_SIZE;
 		payloadlen -= QOS_SIZE;
 		}
