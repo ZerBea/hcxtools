@@ -4612,7 +4612,7 @@ static authf_t *auth;
 authenticationcount++;
 auth = (authf_t*)authenticationptr;
 if(authenticationlen < (int)AUTHENTICATIONFRAME_SIZE) return;
-if(auth->algorithm == OPEN_SYSTEM)	authopensystemcount++;
+if(auth->algorithm == OPEN_SYSTEM) authopensystemcount++;
 else if(auth->algorithm == SAE)	authseacount++;
 else if(auth->algorithm == SHARED_KEY) authsharedkeycount++;
 else if(auth->algorithm == FBT)	authfbtcount++;
@@ -4843,6 +4843,11 @@ static tags_t tags;
 static bool naf;
 
 beaconcount++;
+if(beaconlen < CAPABILITIESAP_SIZE)
+	{
+	beaconerrorcount++;
+	return;
+	}
 if(memcmp(&mac_broadcast, macbc, 6) != 0)
 	{
 	broadcastmacerrorcount++;
