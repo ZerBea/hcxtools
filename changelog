@@ -1,3 +1,14 @@
+21.12.2026
+==========
+release v8.1.1
+
+hcxpcapngtool: fixed possible global-buffer-overflow in process80211packet()
+hcxpcapngtool: fixed possible global-buffer-overflow in process80211beacon()
+hcxpcapngtool: fixed possible global-buffer-overflow in process80211probe_resp()
+hcxpcapngtool: fixed possible global-buffer-overflow in process80211association_req()
+hcxpcapngtool: fixed possible global-buffer-overflow in process80211reassociation_req()
+
+
 30.11.2026
 ==========
 release v8.1.0 following hashcat v8.1.0 and hcxdumptool v8.1.0
