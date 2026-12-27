@@ -1475,7 +1475,11 @@ if(selftest() == false)
 	}
 if(faultyoutname != NULL)
 	{
-	if((fh_faulty = fopen(faultyoutname, "a+")) == NULL) fprintf(stdout, "error opening file %s: %s\n", faultyoutname, strerror(errno));
+	if((fh_faulty = fopen(faultyoutname, "a+")) == NULL)
+		{
+		fprintf(stderr, "error opening file %s: %s\n", faultyoutname, strerror(errno));
+		return EXIT_FAILURE;
+		}
 	}
 if(potinname != NULL)
 	{
