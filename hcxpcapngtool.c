@@ -99,6 +99,7 @@ static maclist_t *aplist, *aplistptr;
 static messagelist_t *messagelist;
 static handshakelist_t *handshakelist, *handshakelistptr;
 static pmkidlist_t *pmkidlist, *pmkidlistptr;
+static scalarlist_t *scalarlist, *scalarlistptr;
 static eapmd5msglist_t *eapmd5msglist;
 static eapmd5hashlist_t *eapmd5hashlist, *eapmd5hashlistptr;
 static eapleaphashlist_t *eapleaphashlist, *eapleaphashlistptr;
@@ -132,6 +133,7 @@ static FILE *fh_hccapdeprecated;
 static int maclistmax;
 static int handshakelistmax;
 static int pmkidlistmax;
+static int scalarlistmax;
 static int eapmd5hashlistmax;
 static int eapleaphashlistmax;
 static int eapmschapv2hashlistmax;
@@ -444,6 +446,7 @@ if(aplist != NULL) free(aplist);
 if(messagelist != NULL) free(messagelist);
 if(handshakelist != NULL) free(handshakelist);
 if(pmkidlist != NULL) free(pmkidlist);
+if(scalarlist != NULL) free(scalarlist);
 if(eapmd5msglist != NULL) free(eapmd5msglist);
 if(eapmd5hashlist != NULL) free(eapmd5hashlist);
 if(eapleapmsglist != NULL) free(eapleapmsglist);
@@ -471,6 +474,10 @@ handshakelistptr = handshakelist;
 pmkidlistmax = PMKIDLIST_MAX;
 if((pmkidlist = (pmkidlist_t*)calloc((pmkidlistmax +1),PMKIDLIST_SIZE)) == NULL) return false;
 pmkidlistptr = pmkidlist;
+
+scalarlistmax = SCALARLIST_MAX;
+if((scalarlist = (scalarlist_t*)calloc((scalarlistmax +1),SCALARLIST_SIZE)) == NULL) return false;
+scalarlistptr = scalarlist;
 
 if((eapmd5msglist = (eapmd5msglist_t*)calloc((EAPMD5MSGLIST_MAX +1), EAPMD5MSGLIST_SIZE)) == NULL) return false;
 
@@ -2580,6 +2587,15 @@ for(zeigerpmkid = zeigerpmkidakt; zeigerpmkid < pmkidlistptr; zeigerpmkid++)
 	zeigerpmkidold = zeigerpmkid;
 	}
 return zeigerpmkidakt;
+}
+/*===========================================================================*/
+static void outputscalarlist(void)
+{
+qsort(aplist, aplistptr -aplist, MACLIST_SIZE, sort_maclist_by_mac_count);
+qsort(scalarlist, scalarlistptr -scalarlist, SCALARLIST_SIZE, sort_scalarlist_by_scalar);
+
+
+return;
 }
 /*===========================================================================*/
 static void outputwpalists(void)
@@ -5619,6 +5635,7 @@ printlinklayerinfo();
 cleanupmac();
 outputdeviceinfolist();
 outputwpalists();
+outputscalarlist();
 outputeapmd5hashlist();
 outputeapleaphashlist();
 outputeapmschapv2hashlist();
