@@ -150,7 +150,6 @@ struct tags_s
 };
 typedef struct tags_s tags_t;
 #define	TAGS_SIZE (sizeof(tags_t))
-
 /*===========================================================================*/
 struct maclist_s
 {
@@ -414,6 +413,38 @@ else if(cmp < 0) return -1;
 cmp = memcmp(ia->pmkid, ib->pmkid, 6);
 if(cmp < 0) return 1;
 else if(cmp > 0) return -1;
+return 0;
+}
+/*===========================================================================*/
+#define SCALAR_MAX	32
+struct scalarlist_s
+{
+ uint64_t		timestamp;
+ uint8_t		type;
+ uint16_t		status;
+ uint8_t		group;
+ uint8_t		scalar[SCALAR_MAX];
+ uint8_t		ap[6];
+ uint8_t		client[6];
+};
+typedef struct scalarlist_s scalarlist_t;
+#define	SCALARLIST_SIZE (sizeof(scalarlist_t))
+
+static int sort_scalarlist_by_scalar(const void *a, const void *b)
+{
+const scalarlist_t *ia = (const scalarlist_t *)a;
+const scalarlist_t *ib = (const scalarlist_t *)b;
+int cmp;
+
+cmp = memcmp(ia->scalar, ib->scalar, SCALAR_MAX);
+if(cmp > 0) return 1;
+else if(cmp < 0) return -1;
+cmp = memcmp(ia->ap, ib->ap, 6);
+if(cmp > 0) return 1;
+else if(cmp < 0) return -1;
+cmp = memcmp(ia->client, ib->client, 6);
+if(cmp > 0) return 1;
+else if(cmp < 0) return -1;
 return 0;
 }
 /*===========================================================================*/
