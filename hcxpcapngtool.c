@@ -3559,6 +3559,56 @@ if((infolen != 0) && (infolen != 4) && (ef == false))
 	}
 return true;
 }
+
+/*===========================================================================*/
+static void addscalar(uint64_t authenticationtimestamp, char station, uint16_t statuscode, uint16_t groupid, uint8_t *maclcl, uint8_t *macap, uint8_t *scalar)
+{
+static scalarlist_t *scalarlistnew;
+
+if(scalarlistptr >= scalarlist +scalarlistmax)
+	{
+	scalarlistnew = (scalarlist_t*)realloc(scalarlist, (scalarlistmax +SCALARLIST_MAX) *SCALARLIST_SIZE);
+	if(scalarlistnew == NULL)
+		{
+		fprintf(stderr, "failed to allocate memory for internal list\n");
+		exit(EXIT_FAILURE);
+		}
+	scalarlist = scalarlistnew;
+	scalarlistptr = scalarlistnew +scalarlistmax;
+	scalarlistmax += SCALARLIST_MAX;
+	}
+memset(scalarlistptr, 0, SCALARLIST_SIZE);
+scalarlistptr->timestamp = authenticationtimestamp;
+scalarlistptr->station = station;
+//memcpy(scalarlistptr->ap, macap, 6);
+//memcpy(scalarlistptr->client, macclient, 6);
+memcpy(scalarlistptr->scalar, scalar, SCALAR_MAX);
+//if(cleanbackpmkid() == false) pmkidlistptr++;
+return;
+}
+/*===========================================================================*/
+static void process80211authenticationsae(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macbssid, uint32_t authenticationlen, uint8_t *authenticationptr)
+{
+static authf_t *auth;
+static authsaef_t *authsae;
+
+authseacount++;
+auth = (authf_t*)authenticationptr;
+if(auth->sequence != 1) return;
+if(authenticationlen < (AUTHENTICATIONSAEFRAME_SIZE +AUTHENTICATIONFRAME_SIZE + FFE_MAX)) return; 
+authsae = (authsaef_t *)(authenticationptr + AUTHENTICATIONFRAME_SIZE );
+
+if(memcmp(macto, macbssid, 6) == 0) addscalar(authenticationtimestamp, 'c', auth->statuscode, authsae->groupid, macfm, macto, authsae->scalar);
+else if(memcmp(macfm, macbssid, 6) == 0) addscalar(authenticationtimestamp, 'a', auth->statuscode, authsae->groupid, macto, macfm, authsae->scalar);
+
+
+
+
+
+
+return;
+}
+
 /*===========================================================================*/
 static void process80211eapol_m4(uint64_t eaptimestamp, uint8_t *macap, uint8_t *macclient, uint8_t *macsrc, uint32_t restlen, uint8_t *eapauthptr, uint8_t *packetptr)
 {
@@ -4621,7 +4671,7 @@ if(fh_nmea != NULL) writegpwpl(macclient);
 return;
 }
 /*===========================================================================*/
-static inline void process80211authentication(uint8_t *macfm, uint32_t authenticationlen, uint8_t *authenticationptr)
+static inline void process80211authentication(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macbssid, uint32_t authenticationlen, uint8_t *authenticationptr)
 {
 static authf_t *auth;
 
@@ -4629,7 +4679,7 @@ authenticationcount++;
 auth = (authf_t*)authenticationptr;
 if(authenticationlen < (int)AUTHENTICATIONFRAME_SIZE) return;
 if(auth->algorithm == OPEN_SYSTEM) authopensystemcount++;
-else if(auth->algorithm == SAE)	authseacount++;
+else if(auth->algorithm == SAE)	process80211authenticationsae(authenticationtimestamp, macto, macfm, macbssid, authenticationlen, authenticationptr);
 else if(auth->algorithm == SHARED_KEY) authsharedkeycount++;
 else if(auth->algorithm == FBT)	authfbtcount++;
 else if(auth->algorithm == FILS) authfilscount++;
@@ -5058,7 +5108,7 @@ if(macfrx->type == IEEE80211_FTYPE_MGMT)
 	{
 	if(macfrx->subtype == IEEE80211_STYPE_BEACON) process80211beacon(packetimestamp, macfrx->addr1, macfrx->addr2, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_PROBE_RESP) process80211probe_resp(packetimestamp, macfrx->addr2, payloadlen, payloadptr);
-	else if(macfrx->subtype == IEEE80211_STYPE_AUTH) process80211authentication(macfrx->addr2, payloadlen, payloadptr);
+	else if(macfrx->subtype == IEEE80211_STYPE_AUTH) process80211authentication(packetimestamp, macfrx->addr1, macfrx->addr2, macfrx->addr2, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_ASSOC_REQ) process80211association_req(packetimestamp, macfrx->addr2, macfrx->addr1, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_REASSOC_REQ) process80211reassociation_req(packetimestamp, macfrx->addr2, macfrx->addr1, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_PROBE_REQ)

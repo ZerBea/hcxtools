@@ -417,16 +417,15 @@ else if(cmp > 0) return -1;
 return 0;
 }
 /*===========================================================================*/
-#define SCALAR_MAX	32
 struct scalarlist_s
 {
  uint64_t		timestamp;
- uint8_t		type;
+ char			station;
  uint16_t		status;
- uint8_t		group;
- uint8_t		scalar[SCALAR_MAX];
+ uint16_t		group;
  uint8_t		ap[6];
  uint8_t		client[6];
+ uint8_t		scalar[SCALAR_MAX];
 };
 typedef struct scalarlist_s scalarlist_t;
 #define	SCALARLIST_SIZE (sizeof(scalarlist_t))

@@ -569,10 +569,20 @@ struct authentication_frame
 } __attribute__((__packed__));
 typedef struct authentication_frame authf_t;
 #define	AUTHENTICATIONFRAME_SIZE (sizeof(authf_t))
+
+#define SCALAR_MAX	32
+#define FFE_MAX		64
+struct authenticationsae_frame
+{
+ uint16_t	groupid;
+ uint8_t	scalar[SCALAR_MAX];
+} __attribute__((__packed__));
+typedef struct authenticationsae_frame authsaef_t;
+#define	AUTHENTICATIONSAEFRAME_SIZE (sizeof(authsaef_t))
 /*===========================================================================*/
 struct sae_commit_authentication_frame
 {
- uint16_t	group_id;
+ uint16_t	groupid;
  uint8_t	scalar[32];
  uint8_t	commit_element_x[32];
  uint8_t	commit_element_y[32];
