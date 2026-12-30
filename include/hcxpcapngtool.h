@@ -20,6 +20,7 @@
 #define HCX_PMKIDEAPOLJTR_OUT_DEPRECATED	20
 #define HCX_PREFIX_OUT				21
 #define HCX_ADD_TIMESTAMP			22
+#define HCX_SCALAR_OUT				23
 #define HCX_PMKIDEAPOL_OUT			'o'
 #define HCX_ESSID_OUT				'E'
 #define HCX_ESSIDPROBEREQUEST_OUT		'R'
@@ -430,15 +431,12 @@ struct scalarlist_s
 typedef struct scalarlist_s scalarlist_t;
 #define	SCALARLIST_SIZE (sizeof(scalarlist_t))
 
-static int sort_scalarlist_by_scalar(const void *a, const void *b)
+static int sort_scalarlist_by_macap(const void *a, const void *b)
 {
 const scalarlist_t *ia = (const scalarlist_t *)a;
 const scalarlist_t *ib = (const scalarlist_t *)b;
 int cmp;
 
-cmp = memcmp(ia->scalar, ib->scalar, SCALAR_MAX);
-if(cmp > 0) return 1;
-else if(cmp < 0) return -1;
 cmp = memcmp(ia->ap, ib->ap, 6);
 if(cmp > 0) return 1;
 else if(cmp < 0) return -1;

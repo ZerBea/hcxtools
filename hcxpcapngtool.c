@@ -125,6 +125,7 @@ static FILE *fh_csv;
 static FILE *fh_raw_out;
 static FILE *fh_lts;
 static FILE *fh_log;
+static FILE *fh_scalar;
 static FILE *fh_pmkideapoljtrdeprecated;
 static FILE *fh_pmkiddeprecated;
 static FILE *fh_hccapxdeprecated;
@@ -2591,8 +2592,35 @@ return zeigerpmkidakt;
 /*===========================================================================*/
 static void outputscalarlist(void)
 {
+//static maclist_t *zeigermac;
+static scalarlist_t *zeigerscalar;
+
 qsort(aplist, aplistptr -aplist, MACLIST_SIZE, sort_maclist_by_mac_count);
-qsort(scalarlist, scalarlistptr -scalarlist, SCALARLIST_SIZE, sort_scalarlist_by_scalar);
+qsort(scalarlist, scalarlistptr -scalarlist, SCALARLIST_SIZE, sort_scalarlist_by_macap);
+
+for(zeigerscalar = scalarlist; zeigerscalar < scalarlistptr; zeigerscalar++)
+	{
+	fprintf(stdout, "%c*%04x*%04d*"
+			"%02x%02x%02x%02x%02x%02x*"
+			"%02x%02x%02x%02x%02x%02x*"
+			"%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
+			"%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x\n",
+			zeigerscalar->station,
+			zeigerscalar->status,
+			zeigerscalar->group,
+			zeigerscalar->ap[0], zeigerscalar->ap[1], zeigerscalar->ap[2], zeigerscalar->ap[3], zeigerscalar->ap[4], zeigerscalar->ap[5],
+			zeigerscalar->client[0], zeigerscalar->client[1], zeigerscalar->client[2], zeigerscalar->client[3], zeigerscalar->client[4], zeigerscalar->client[5],
+			zeigerscalar->scalar[0], zeigerscalar->scalar[1], zeigerscalar->scalar[2], zeigerscalar->scalar[3], zeigerscalar->scalar[4], zeigerscalar->scalar[5], zeigerscalar->scalar[6], zeigerscalar->scalar[7], 
+			zeigerscalar->scalar[8], zeigerscalar->scalar[9], zeigerscalar->scalar[10], zeigerscalar->scalar[11], zeigerscalar->scalar[12], zeigerscalar->scalar[13], zeigerscalar->scalar[14], zeigerscalar->scalar[15], zeigerscalar->scalar[16], 
+			zeigerscalar->scalar[17], zeigerscalar->scalar[18], zeigerscalar->scalar[19], zeigerscalar->scalar[20], zeigerscalar->scalar[21], zeigerscalar->scalar[22], zeigerscalar->scalar[23], zeigerscalar->scalar[24], 
+			zeigerscalar->scalar[25], zeigerscalar->scalar[26], zeigerscalar->scalar[27], zeigerscalar->scalar[28], zeigerscalar->scalar[29], zeigerscalar->scalar[30], zeigerscalar->scalar[31]);
+	}
+/*
+for(zeigermac = aplist; zeigermac < aplistptr; zeigermac++)
+	{
+	fprintf(stdout, "%.*s\n", zeigermac->essidlen, zeigermac->essid); 
+	}
+*/
 
 
 return;
@@ -3559,12 +3587,18 @@ if((infolen != 0) && (infolen != 4) && (ef == false))
 	}
 return true;
 }
-
 /*===========================================================================*/
-static void addscalar(uint64_t authenticationtimestamp, char station, uint16_t statuscode, uint16_t groupid, uint8_t *maccl, uint8_t *macap, uint8_t *scalar)
+static void process80211authenticationsae(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macap, uint32_t authenticationlen, uint8_t *authenticationptr)
 {
+static authf_t *auth;
+static authsaef_t *authsae;
 static scalarlist_t *scalarlistnew;
 
+authseacount++;
+auth = (authf_t*)authenticationptr;
+if(auth->sequence != 1) return;
+if(authenticationlen < (AUTHENTICATIONSAEFRAME_SIZE +AUTHENTICATIONFRAME_SIZE + FFE_MAX)) return; 
+authsae = (authsaef_t *)(authenticationptr + AUTHENTICATIONFRAME_SIZE );
 if(scalarlistptr >= scalarlist +scalarlistmax)
 	{
 	scalarlistnew = (scalarlist_t*)realloc(scalarlist, (scalarlistmax +SCALARLIST_MAX) *SCALARLIST_SIZE);
@@ -3579,35 +3613,22 @@ if(scalarlistptr >= scalarlist +scalarlistmax)
 	}
 memset(scalarlistptr, 0, SCALARLIST_SIZE);
 scalarlistptr->timestamp = authenticationtimestamp;
-scalarlistptr->status = statuscode;
-scalarlistptr->group = groupid;
-scalarlistptr->station = station;
+scalarlistptr->status = auth->statuscode;
+scalarlistptr->group = authsae->groupid;
 memcpy(scalarlistptr->ap, macap, 6);
-memcpy(scalarlistptr->client, maccl, 6);
-memcpy(scalarlistptr->scalar, scalar, SCALAR_MAX);
-//if(cleanbackpmkid() == false) pmkidlistptr++;
-return;
-}
-/*===========================================================================*/
-static void process80211authenticationsae(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macbssid, uint32_t authenticationlen, uint8_t *authenticationptr)
-{
-static authf_t *auth;
-static authsaef_t *authsae;
-
-authseacount++;
-auth = (authf_t*)authenticationptr;
-if(auth->sequence != 1) return;
-if(authenticationlen < (AUTHENTICATIONSAEFRAME_SIZE +AUTHENTICATIONFRAME_SIZE + FFE_MAX)) return; 
-authsae = (authsaef_t *)(authenticationptr + AUTHENTICATIONFRAME_SIZE );
-
-if(memcmp(macto, macbssid, 6) == 0) addscalar(authenticationtimestamp, 'c', auth->statuscode, authsae->groupid, macfm, macto, authsae->scalar);
-else if(memcmp(macfm, macbssid, 6) == 0) addscalar(authenticationtimestamp, 'a', auth->statuscode, authsae->groupid, macto, macfm, authsae->scalar);
-
-
-
-
-
-
+if(memcmp(macfm, macap, 6) == 0)
+	{
+	scalarlistptr->station = 'c';
+	memcpy(scalarlistptr->client, macto, 6);
+	}
+else
+	{
+	scalarlistptr->station = 'a';
+	memcpy(scalarlistptr->client, macfm, 6);
+	}
+memcpy(scalarlistptr->scalar, authsae->scalar, SCALAR_MAX);
+scalarlistptr++;
+//if(cleanbackscalar() == false) scalarlistptr++;
 return;
 }
 
@@ -4673,7 +4694,7 @@ if(fh_nmea != NULL) writegpwpl(macclient);
 return;
 }
 /*===========================================================================*/
-static inline void process80211authentication(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macbssid, uint32_t authenticationlen, uint8_t *authenticationptr)
+static inline void process80211authentication(uint64_t authenticationtimestamp, uint8_t *macto, uint8_t *macfm, uint8_t *macap, uint32_t authenticationlen, uint8_t *authenticationptr)
 {
 static authf_t *auth;
 
@@ -4681,7 +4702,7 @@ authenticationcount++;
 auth = (authf_t*)authenticationptr;
 if(authenticationlen < (int)AUTHENTICATIONFRAME_SIZE) return;
 if(auth->algorithm == OPEN_SYSTEM) authopensystemcount++;
-else if(auth->algorithm == SAE)	process80211authenticationsae(authenticationtimestamp, macto, macfm, macbssid, authenticationlen, authenticationptr);
+else if(auth->algorithm == SAE)	process80211authenticationsae(authenticationtimestamp, macto, macfm, macap, authenticationlen, authenticationptr);
 else if(auth->algorithm == SHARED_KEY) authsharedkeycount++;
 else if(auth->algorithm == FBT)	authfbtcount++;
 else if(auth->algorithm == FILS) authfilscount++;
@@ -5110,7 +5131,7 @@ if(macfrx->type == IEEE80211_FTYPE_MGMT)
 	{
 	if(macfrx->subtype == IEEE80211_STYPE_BEACON) process80211beacon(packetimestamp, macfrx->addr1, macfrx->addr2, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_PROBE_RESP) process80211probe_resp(packetimestamp, macfrx->addr2, payloadlen, payloadptr);
-	else if(macfrx->subtype == IEEE80211_STYPE_AUTH) process80211authentication(packetimestamp, macfrx->addr1, macfrx->addr2, macfrx->addr2, payloadlen, payloadptr);
+	else if(macfrx->subtype == IEEE80211_STYPE_AUTH) process80211authentication(packetimestamp, macfrx->addr1, macfrx->addr2, macfrx->addr3, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_ASSOC_REQ) process80211association_req(packetimestamp, macfrx->addr2, macfrx->addr1, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_REASSOC_REQ) process80211reassociation_req(packetimestamp, macfrx->addr2, macfrx->addr1, payloadlen, payloadptr);
 	else if(macfrx->subtype == IEEE80211_STYPE_PROBE_REQ)
@@ -6188,6 +6209,7 @@ printlinklayerinfo();
 cleanupmac();
 outputdeviceinfolist();
 outputwpalists();
+outputscalarlist();
 outputwordlists();
 outputeapmd5hashlist();
 outputeapleaphashlist();
@@ -6577,6 +6599,7 @@ printlinklayerinfo();
 cleanupmac();
 outputdeviceinfolist();
 outputwpalists();
+outputscalarlist();
 outputwordlists();
 outputeapmd5hashlist();
 outputeapleaphashlist();
@@ -6815,6 +6838,7 @@ static int index;
 static int exitcode;
 static char *pmkideapoloutname;
 static char *pmkideapolftpskoutname;
+static char *scalaroutname;
 static char *eapmd5outname;
 static char *eapmd5johnoutname;
 static char *eapleapoutname;
@@ -6910,6 +6934,7 @@ essidsvalue = ESSIDSMAX;
 
 pmkideapoloutname = NULL;
 pmkideapolftpskoutname = NULL;
+scalaroutname = NULL;
 eapmd5outname = NULL;
 eapmd5johnoutname = NULL;
 eapleapoutname = NULL;
@@ -6933,6 +6958,7 @@ hccapxoutnamedeprecated = NULL;
 hccapoutnamedeprecated = NULL;
 
 fh_pmkideapol = NULL;
+fh_scalar = NULL;
 fh_eapmd5 = NULL;
 fh_eapmd5john = NULL;
 fh_eapleap = NULL;
@@ -6986,6 +7012,10 @@ while((auswahl = getopt_long (argc, argv, short_options, long_options, &index)) 
 
 		case HCX_PMKIDEAPOL_OUT:
 		pmkideapoloutname = optarg;
+		break;
+
+		case HCX_SCALAR_OUT:
+		scalaroutname = optarg;
 		break;
 
 		case HCX_EAPMD5_OUT:
@@ -7267,6 +7297,14 @@ if(pmkideapoloutname != NULL)
 		exit(EXIT_FAILURE);
 		}
 	}
+if(scalaroutname != NULL)
+	{
+	if((fh_scalar = fopen(scalaroutname, "a")) == NULL)
+		{
+		fprintf(stdout, "failed to open file %s: %s\n", scalaroutname, strerror(errno));
+		exit(EXIT_FAILURE);
+		}
+	}
 if(eapmd5outname != NULL)
 	{
 	if((fh_eapmd5 = fopen(eapmd5outname, "a")) == NULL)
@@ -7422,6 +7460,7 @@ for(index = optind; index < argc; index++)
 	}
 if(rawinname != NULL) processrawfile(rawinname);
 if(fh_pmkideapol != NULL) fclose(fh_pmkideapol);
+if(fh_scalar != NULL) fclose(fh_scalar);
 if(fh_eapmd5 != NULL) fclose(fh_eapmd5);
 if(fh_eapmd5john != NULL) fclose(fh_eapmd5john);
 if(fh_eapleap != NULL) fclose(fh_eapleap);
