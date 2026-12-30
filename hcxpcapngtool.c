@@ -3561,7 +3561,7 @@ return true;
 }
 
 /*===========================================================================*/
-static void addscalar(uint64_t authenticationtimestamp, char station, uint16_t statuscode, uint16_t groupid, uint8_t *maclcl, uint8_t *macap, uint8_t *scalar)
+static void addscalar(uint64_t authenticationtimestamp, char station, uint16_t statuscode, uint16_t groupid, uint8_t *maccl, uint8_t *macap, uint8_t *scalar)
 {
 static scalarlist_t *scalarlistnew;
 
@@ -3579,9 +3579,11 @@ if(scalarlistptr >= scalarlist +scalarlistmax)
 	}
 memset(scalarlistptr, 0, SCALARLIST_SIZE);
 scalarlistptr->timestamp = authenticationtimestamp;
+scalarlistptr->status = statuscode;
+scalarlistptr->group = groupid;
 scalarlistptr->station = station;
-//memcpy(scalarlistptr->ap, macap, 6);
-//memcpy(scalarlistptr->client, macclient, 6);
+memcpy(scalarlistptr->ap, macap, 6);
+memcpy(scalarlistptr->client, maccl, 6);
 memcpy(scalarlistptr->scalar, scalar, SCALAR_MAX);
 //if(cleanbackpmkid() == false) pmkidlistptr++;
 return;
