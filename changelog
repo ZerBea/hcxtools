@@ -1,3 +1,15 @@
+31.12.2026
+==========
+hcxpottool: added option to read hashcat SAE files 
+
+--hcsaein=<file>     : input outfile in hashcat outfile format (49800/51200)
+                        format:
+                         SAE*01*..........:PSK
+                         SCALAR:MAC_AP:MAC_CLIENT:ESSID:PSK
+                         SAE*02*.........*:PSK
+                         SCALAR:MAC_AP:MAC_CLIENT:ESSID*:PSK
+
+
 21.12.2026
 ==========
 release v8.1.1
