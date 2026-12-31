@@ -35,6 +35,7 @@ static long int pmkconfirmedcount = 0;
 static long int pmkcorrectedcount = 0;
 static long int pmknewcount = 0;
 static long int pmkerrorcount = 0;
+static long int saereaderrorcount = 0;
 
 static pmklist_t *pmklist = NULL;
 static FILE *fh_faulty = NULL;
@@ -147,15 +148,16 @@ return;
 /*===========================================================================*/
 static void printstatus(void)
 {
-if((pmkcount + pmkdoublecount + pmkreaderrorcount + pmkcalculatedcount + pmkconfirmedcount + pmknewcount + pmkcorrectedcount) != 0) fprintf(stdout, "\n");
+if((pmkcount + pmkdoublecount + pmkreaderrorcount + pmkcalculatedcount + pmkconfirmedcount + pmknewcount + pmkcorrectedcount + saereaderrorcount) != 0) fprintf(stdout, "\n");
 if(pmkcount != 0)		fprintf(stdout, "%ld valid entries \n", pmkcount);
 if(pmkdoublecount != 0)		fprintf(stdout, "%ld double entries\n", pmkdoublecount);
 if(pmkreaderrorcount != 0)	fprintf(stdout, "%ld PMK read errors\n", pmkreaderrorcount);
+if(saereaderrorcount != 0)	fprintf(stdout, "%ld SAE read errors\n", saereaderrorcount);
 if(pmkcalculatedcount != 0)	fprintf(stdout, "%ld PMK(s) calculated (total)\n", pmkcalculatedcount);
 if(pmkconfirmedcount != 0)	fprintf(stdout, "%ld PMK(s) confirmed\n", pmkconfirmedcount);
 if(pmknewcount != 0)		fprintf(stdout, "%ld PMK(s) calculated (new)\n", pmknewcount);
 if(pmkcorrectedcount != 0)	fprintf(stdout, "%ld PMK(s) corrected\n", pmkcorrectedcount);
-if((pmkcount + pmkdoublecount + pmkreaderrorcount + pmkcalculatedcount + pmkconfirmedcount + pmknewcount + pmkcorrectedcount) != 0) fprintf(stdout, "\n");
+if((pmkcount + pmkdoublecount + pmkreaderrorcount + pmkcalculatedcount + pmkconfirmedcount + pmknewcount + pmkcorrectedcount + saereaderrorcount) != 0) fprintf(stdout, "\n");
 return;
 }
 /*===========================================================================*/
@@ -1175,6 +1177,131 @@ fclose(jtrpotfile);
 return true;
 }
 /*===========================================================================*/
+static bool readsaefile(char *hcsaefileinname)
+{
+static ssize_t len = 0;
+static ssize_t lpos = 0;
+static ssize_t flen = 0;
+static ssize_t plen = 0;
+static pmklist_t *pmklistnew = NULL;
+static FILE *hcsaefile = NULL;
+static char sae1fmt[] = { "SAE*01*" };
+static char sae2fmt[] = { "SAE*02*" };
+
+if((hcsaefile = fopen(hcsaefileinname, "rb")) == NULL)
+	{
+	fprintf(stderr, "warning: could not open %s\n", hcsaefileinname);
+	return true;
+	}
+while(1)
+	{
+	if((len = fgetline(hcsaefile, INPUTLINEMAX, linein)) == -1) break;
+	if(len < 100)
+		{
+		if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+		saereaderrorcount += 1;
+		continue;
+		}
+	if(linein[97] != '*')
+		{
+		if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+		saereaderrorcount += 1;
+		continue;
+		}
+	lpos = 98;
+	memset((pmklist + pmkcount)->essid, 0, ESSIDLEN);
+	if(memcmp(sae1fmt,linein, 7) == 0)
+		{
+		if((flen = readhexfield(ESSIDLEN, ':', &linein[lpos], (pmklist + pmkcount)->essid)) == -1)
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			pmkreaderrorcount += 1;
+			continue;
+			}
+		(pmklist + pmkcount)->essidlen = flen;
+		lpos += flen * 2;
+		if(linein[lpos] != ':')
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			saereaderrorcount += 1;
+			continue;
+			}
+		lpos++;
+		}
+	else if(memcmp(sae2fmt,linein, 7) == 0)
+		{
+		if((flen = readhexfield(ESSIDLEN, '*', &linein[lpos], (pmklist + pmkcount)->essid)) == -1)
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			pmkreaderrorcount += 1;
+			continue;
+			}
+		(pmklist + pmkcount)->essidlen = flen;
+		lpos += flen * 2;
+		if((linein[lpos] != '*') && (linein[lpos + 1] != ':'))
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			saereaderrorcount += 1;
+			continue;
+			}
+		lpos += 2;
+		}
+	else
+		{
+		if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+		saereaderrorcount += 1;
+		continue;
+		}
+	memset((pmklist + pmkcount)->psk, 0, PSKLEN);
+	if(isfieldhexified(PSKLEN, &linein[lpos]) == false) 
+		{
+		if((flen = readcharfield(PSKLEN, 0, &linein[lpos], (pmklist + pmkcount)->psk)) == -1)
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			pmkreaderrorcount += 1;
+			continue;
+			}
+		}
+	else
+		{
+		lpos += 5;
+		if((flen = readhexfield(PSKLEN, ']', &linein[lpos], (pmklist + pmkcount)->psk)) == -1)
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			pmkreaderrorcount += 1;
+			continue;
+			}
+		lpos += flen * 2;
+		if(linein[lpos] != ']')
+			{
+			if(fh_faulty != NULL) fprintf(fh_faulty, "%s\n", linein);
+			pmkreaderrorcount += 1;
+			continue;
+			}
+		}
+	for(plen = 0; plen < flen; plen++)
+		{
+		if((pmklist + pmkcount)->psk[plen] == 0) break;
+		}
+	if(plen < 8) (pmklist + pmkcount)->psklen = 8;
+	else (pmklist + pmkcount)->psklen = plen;
+	pmkcount += 1;
+	if((pmkcount % PMKLISTLEN) == 0)
+		{
+		pmklistnew = (pmklist_t*)realloc(pmklist, (pmkcount + PMKLISTLEN)* PMKRECLEN);
+		if(pmklistnew == NULL)
+			{
+			pmkreaderrorcount += 1;
+			fclose(hcsaefile);
+			return false;
+			}
+		pmklist = pmklistnew;
+		}
+	}
+fclose(hcsaefile);
+return true;
+}
+/*===========================================================================*/
 static bool readpotfile(char *hcpotfileinname)
 {
 static ssize_t len = 0;
@@ -1298,13 +1425,19 @@ fprintf(stdout, "%s %s  (C) %s ZeroBeat\n"
 	"-v                   : show version\n"
 	"\n"
 	"long options:\n"
-	"--hcpotin=<file>     : input potfile in hashcat pot file format\n"
+	"--hcpotin=<file>     : input potfile in hashcat potfile format\n"
 	"                        format: PMK*ESSID:PSK\n"
-	"--hcoutin=<file>     : input outfile in hashcat default out file format\n"
+	"--hcoutin=<file>     : input outfile in hashcat default outfile format (22000)\n"
 	"                        format:\n"
 	"                         WPA*0x*..........:PSK\n"
 	"                         MIC/PMKID:MAC_AP:MAC_CLIENT:ESSID:PSK\n"
 	"                        verify/calculate plain master keys enabled by default\n"
+	"--hcsaein=<file>     : input outfile in hashcat outfile format (49800/51200)\n"
+	"                        format:\n"
+	"                         SAE*01*..........:PSK\n"
+	"                         SCALAR:MAC_AP:MAC_CLIENT:ESSID:PSK\n"
+	"                         SAE*02*.........*:PSK\n"
+	"                         SCALAR:MAC_AP:MAC_CLIENT:ESSID*:PSK\n"
 	"--jtrpotin=<file>    : input potfile in john pot file format\n"
 	"                        format: $pbkdf2-hmac-sha1$ESSID$PMK:PSK\n" 
 	"--hcpotout=<file>    : output potfile in hashcat format\n"
@@ -1356,6 +1489,7 @@ static int index;
 static bool pmkoff = false;
 static char *potinname = NULL;
 static char *outinname = NULL;
+static char *saeinname = NULL;
 static char *potoutname = NULL;
 static char *hcpbkdf2outname = NULL;
 static char *jtrpotinname = NULL;
@@ -1372,6 +1506,7 @@ static const struct option long_options[] =
 {
 	{"hcpotin",			required_argument,	NULL,	HC_POTIN},
 	{"hcoutin",			required_argument,	NULL,	HC_OUTIN},
+	{"hcsaein",			required_argument,	NULL,	HC_SAEIN},
 	{"jtrpotin",			required_argument,	NULL,	JTR_POTIN},
 	{"tabin",			required_argument,	NULL,	HCX_TABIN},
 	{"tabout",			required_argument,	NULL,	HCX_TABOUT},
@@ -1403,6 +1538,10 @@ while((auswahl = getopt_long(argc, argv, short_options, long_options, &index)) !
 
 		case HC_OUTIN:
 		outinname = optarg;
+		break;
+
+		case HC_SAEIN:
+		saeinname = optarg;
 		break;
 
 		case HC_POTOUT:
@@ -1495,6 +1634,15 @@ if(outinname != NULL)
 	if(readoutfile(outinname) == false)
 		{
 		fprintf(stderr, "failed to read %s\n", outinname);
+		goto ende;
+		}
+	}
+if(saeinname != NULL)
+	{
+	pmkoff = false;
+	if(readsaefile(saeinname) == false)
+		{
+		fprintf(stderr, "failed to read %s\n", saeinname);
 		goto ende;
 		}
 	}
