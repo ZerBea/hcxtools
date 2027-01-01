@@ -6767,6 +6767,8 @@ fprintf(stdout, "--log=<file>                       : output logfile\n"
 	"                                   : format: TIMESTAMP*LINKTYPE*FRAME*CHECKSUM\n"
 	"--lts=<file>                       : output BSSID list to sync with external GPS data\n"
 	"                                     format: LINUX timestamp <tab> RSSI <tab> MAC_AP <tab> ESSID\n"
+//	"--scalar=<file>                    : output SCALAR list\n"
+//	"                                     format: STAION * STATUS * GROUP * MAC-AP * MAC-CLIENT * SCALAR * ESSID\n"
 	"--pmkid-client=<file>              : output WPA-(MESH/REPEATER)-PMKID hash file (hashcat -m 22000)\n"
 	"--pmkid=<file>                     : output deprecated PMKID file (delimiter *)\n"
 	"--hccapx=<file>                    : output deprecated hccapx v4 file\n"
@@ -6905,6 +6907,7 @@ static const struct option long_options[] =
 	{"raw-in",			required_argument,	NULL,	HCX_RAW_IN},
 	{"lts",				required_argument,	NULL,	HCX_LTS},
 	{"log",				required_argument,	NULL,	HCX_LOG_OUT},
+	{"scalar",			required_argument,	NULL,	HCX_SCALAR_OUT},
 	{"pmkid",			required_argument,	NULL,	HCX_PMKID_OUT_DEPRECATED},
 	{"eapmd5",			required_argument,	NULL,	HCX_EAPMD5_OUT},
 	{"eapmd5-john",			required_argument,	NULL,	HCX_EAPMD5_JOHN_OUT},
