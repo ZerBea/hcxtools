@@ -338,6 +338,7 @@ static long int eapolm32e2count;
 static long int eapolm32e3count;
 static long int eapolm34e3count;
 static long int eapolm34e4count;
+static long int scalarwrittencount;
 static long int eapmd5writtencount;
 static long int eapmd5johnwrittencount;
 static long int eapleapwrittencount;
@@ -635,6 +636,7 @@ pmkidakmcount = 0;
 pmkidwrittenhcount = 0;
 pmkidftpskwrittenhcount = 0;
 pmkidclientwrittenhcount = 0;
+scalarwrittencount = 0;
 eapolwrittenjcountdeprecated = 0;
 pmkidwrittenjcountdeprecated = 0;
 pmkidwrittencountdeprecated = 0;
@@ -969,6 +971,7 @@ if(pmkidftpskwrittenhcount > 0)		fprintf(stdout, "RSN PMKID written to 37100 has
 if(pmkidclientwrittenhcount > 0)	fprintf(stdout, "RSN PMKID written to 22000 hash file.....: %ld (possible MESH/REPEATER PMKIDs)\n", pmkidclientwrittenhcount);
 if(pmkidwrittenjcountdeprecated > 0)	fprintf(stdout, "RSN PMKID written to old format JtR......: %ld\n", pmkidwrittenjcountdeprecated);
 if(pmkidwrittencountdeprecated > 0)	fprintf(stdout, "RSN PMKID written to old format (1680x)..: %ld\n", pmkidwrittencountdeprecated);
+if(scalarwrittencount > 0)		fprintf(stdout, "SCALAR written to generic file...........: %ld\n", scalarwrittencount);
 if(pcapreaderrors > 0)			fprintf(stdout, "packet read error........................: %ld\n", pcapreaderrors);
 if(radiotaperrorcount > 0)		fprintf(stdout, "packet with damaged radiotap header......: %ld\n", radiotaperrorcount);
 if(zeroedtimestampcount > 0)		fprintf(stdout, "packets with zeroed timestamps...........: %ld\n", zeroedtimestampcount);
@@ -1119,7 +1122,7 @@ if(malformedcount > 5)
 	}
 if((eapolwrittencount +eapolncwrittencount +eapolwrittenhcpxcountdeprecated +eapolncwrittenhcpxcountdeprecated +eapolwrittenhcpcountdeprecated
 	+eapolwrittenjcountdeprecated +pmkidwrittenhcount +pmkidftpskwrittenhcount +pmkidwrittenjcountdeprecated +pmkidwrittencountdeprecated
-	+pmkidclientwrittenhcount +eapmd5writtencount +eapmd5johnwrittencount +eapleapwrittencount +eapmschapv2writtencount +tacacspwrittencount) == 0)
+	+pmkidclientwrittenhcount +scalarwrittencount +eapmd5writtencount +eapmd5johnwrittencount +eapleapwrittencount +eapmschapv2writtencount +tacacspwrittencount) == 0)
 	{
 	fprintf(stdout, "\nInformation: no hashes written to hash files\n");
 	}
@@ -2614,7 +2617,10 @@ for(zeigerscalar = scalarlist; zeigerscalar < scalarlistptr; zeigerscalar++)
 			zeigerscalar->scalar[8], zeigerscalar->scalar[9], zeigerscalar->scalar[10], zeigerscalar->scalar[11], zeigerscalar->scalar[12], zeigerscalar->scalar[13], zeigerscalar->scalar[14], zeigerscalar->scalar[15], zeigerscalar->scalar[16], 
 			zeigerscalar->scalar[17], zeigerscalar->scalar[18], zeigerscalar->scalar[19], zeigerscalar->scalar[20], zeigerscalar->scalar[21], zeigerscalar->scalar[22], zeigerscalar->scalar[23], zeigerscalar->scalar[24], 
 			zeigerscalar->scalar[25], zeigerscalar->scalar[26], zeigerscalar->scalar[27], zeigerscalar->scalar[28], zeigerscalar->scalar[29], zeigerscalar->scalar[30], zeigerscalar->scalar[31]);
+			scalarwrittencount++;
 	}
+	
+	
 /*
 for(zeigermac = aplist; zeigermac < aplistptr; zeigermac++)
 	{
